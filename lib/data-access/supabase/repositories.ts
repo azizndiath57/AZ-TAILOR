@@ -49,67 +49,59 @@ async function assertClientLimit(supabase: Awaited<ReturnType<typeof createClien
 export const SupabaseDashboardRepository = {
   async getStats(from?: string, to?: string): Promise<DashboardStats> {
     const supabase = await createClient();
-    
-    let baseOrderQuery = supabase.from('orders').select('*', { count: 'exact', head: true });
-    let baseOrderQueryWait = supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'en_attente');
-    let baseOrderQueryProg = supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'en_cours');
-    let baseOrderQueryPret = supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'pret');
-    let baseOrderQueryLivr = supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'livre');
-    
-    let paymentsQuery = supabase.from('payments').select('amount');
-    let ordersPriceQuery = supabase.from('orders').select('total_price');
+
+    let ordersQuery = supabase
+      .from('orders')
+      .select('status, total_price, created_at, payments(amount)');
+    let paymentsQuery = supabase
+      .from('payments')
+      .select('amount, created_at');
 
     if (from) {
-      baseOrderQuery = baseOrderQuery.gte('created_at', from);
-      baseOrderQueryWait = baseOrderQueryWait.gte('created_at', from);
-      baseOrderQueryProg = baseOrderQueryProg.gte('created_at', from);
-      baseOrderQueryPret = baseOrderQueryPret.gte('created_at', from);
-      baseOrderQueryLivr = baseOrderQueryLivr.gte('created_at', from);
+      ordersQuery = ordersQuery.gte('created_at', from);
       paymentsQuery = paymentsQuery.gte('created_at', from);
-      ordersPriceQuery = ordersPriceQuery.gte('created_at', from);
     }
-    
     if (to) {
-      // Append time to include the whole day
       const toEndOfDay = `${to}T23:59:59.999Z`;
-      baseOrderQuery = baseOrderQuery.lte('created_at', toEndOfDay);
-      baseOrderQueryWait = baseOrderQueryWait.lte('created_at', toEndOfDay);
-      baseOrderQueryProg = baseOrderQueryProg.lte('created_at', toEndOfDay);
-      baseOrderQueryPret = baseOrderQueryPret.lte('created_at', toEndOfDay);
-      baseOrderQueryLivr = baseOrderQueryLivr.lte('created_at', toEndOfDay);
+      ordersQuery = ordersQuery.lte('created_at', toEndOfDay);
       paymentsQuery = paymentsQuery.lte('created_at', toEndOfDay);
-      ordersPriceQuery = ordersPriceQuery.lte('created_at', toEndOfDay);
     }
 
-    const [
-      { count: totalOrders },
-      { count: waitingOrders },
-      { count: inProgressOrders },
-      { count: readyOrders },
-      { count: deliveredOrders },
-    ] = await Promise.all([
-      baseOrderQuery,
-      baseOrderQueryWait,
-      baseOrderQueryProg,
-      baseOrderQueryPret,
-      baseOrderQueryLivr,
+    const [{ data: orders }, { data: payments }] = await Promise.all([
+      ordersQuery,
+      paymentsQuery,
     ]);
 
-    const { data: payments } = await paymentsQuery;
-    const { data: orders } = await ordersPriceQuery;
-    
-    const monthlyRevenue = payments?.reduce((sum, p) => sum + Number(p.amount), 0) || 0;
-    const totalPrices = orders?.reduce((sum, o) => sum + Number(o.total_price), 0) || 0;
-    const totalBalanceDue = Math.max(0, totalPrices - monthlyRevenue);
+    const orderList = orders || [];
+    let waitingOrders = 0;
+    let inProgressOrders = 0;
+    let readyOrders = 0;
+    let deliveredOrders = 0;
+    let totalBalanceDue = 0;
+
+    for (const o of orderList) {
+      if (o.status === 'en_attente') waitingOrders++;
+      else if (o.status === 'en_cours') inProgressOrders++;
+      else if (o.status === 'pret') readyOrders++;
+      else if (o.status === 'livre') deliveredOrders++;
+
+      // Le reste à encaisser est calculé commande par commande (hors commandes annulées)
+      if (o.status !== 'annule') {
+        const orderPaid = (o.payments || []).reduce((s: number, p: any) => s + Number(p.amount), 0);
+        totalBalanceDue += Math.max(0, Number(o.total_price) - orderPaid);
+      }
+    }
+
+    const monthlyRevenue = (payments || []).reduce((sum, p) => sum + Number(p.amount), 0);
 
     return {
-      totalOrders: totalOrders || 0,
-      waitingOrders: waitingOrders || 0,
-      inProgressOrders: inProgressOrders || 0,
-      readyOrders: readyOrders || 0,
-      deliveredOrders: deliveredOrders || 0,
+      totalOrders: orderList.length,
+      waitingOrders,
+      inProgressOrders,
+      readyOrders,
+      deliveredOrders,
       monthlyRevenue,
-      totalBalanceDue
+      totalBalanceDue,
     };
   }
 };
@@ -173,6 +165,7 @@ export const SupabaseOrdersRepository = {
         totalPrice,
         status: o.status as any,
         expectedDeliveryDate: new Date(o.expected_delivery_date),
+        notes: o.notes || null,
         clientSignature: o.client_signature || null,
         createdAt: new Date(o.created_at),
         client: {
@@ -222,6 +215,7 @@ export const SupabaseOrdersRepository = {
       totalPrice,
       status: o.status as any,
       expectedDeliveryDate: new Date(o.expected_delivery_date),
+      notes: o.notes || null,
       clientSignature: o.client_signature || null,
       createdAt: new Date(o.created_at),
       client: {
@@ -332,15 +326,24 @@ export const SupabaseOrdersRepository = {
     }
     
     const year = new Date().getFullYear();
-    const { count } = await supabase
+    const prefix = `CMD-${year}-`;
+    const { data: latestOrders } = await supabase
       .from('orders')
-      .select('*', { count: 'exact', head: true })
-      .gte('created_at', `${year}-01-01T00:00:00.000Z`)
-      .lte('created_at', `${year}-12-31T23:59:59.999Z`);
-      
-    const sequence = (count || 0) + 1;
-    const paddedSequence = sequence.toString().padStart(4, "0");
-    const reference = `CMD-${year}-${paddedSequence}`;
+      .select('reference')
+      .eq('owner_id', user_id)
+      .like('reference', `${prefix}%`)
+      .order('reference', { ascending: false })
+      .limit(1);
+
+    let lastSeq = 0;
+    const lastRef = latestOrders?.[0]?.reference;
+    if (lastRef && lastRef.startsWith(prefix)) {
+      const parsed = parseInt(lastRef.slice(prefix.length), 10);
+      if (!Number.isNaN(parsed)) lastSeq = parsed;
+    }
+
+    const paddedSequence = (lastSeq + 1).toString().padStart(4, "0");
+    const reference = `${prefix}${paddedSequence}`;
     
     const { data: newOrder, error: orderError } = await supabase.from('orders').insert({
       owner_id: user_id,
@@ -349,6 +352,7 @@ export const SupabaseOrdersRepository = {
       garment_type: data.garmentType || "Costume",
       fabric_text: data.fabricText || null,
       fabric_photo_url: data.fabricPhotoUrl || null,
+      notes: data.notes || null,
       total_price: data.totalPrice || 0,
       expected_delivery_date: data.expectedDeliveryDate ? new Date(data.expectedDeliveryDate).toISOString() : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     }).select().single();
@@ -363,12 +367,15 @@ export const SupabaseOrdersRepository = {
   
   async deleteOrder(orderId: string) {
     const supabase = await createClient();
+    const user_id = await getUserId();
+    await getAccess(supabase, user_id);
     await supabase.from('orders').delete().eq('id', orderId);
   },
   
   async updateOrder(orderId: string, data: Partial<Order> & { totalPaid?: number; paymentMethod?: PaymentMethod }) {
     const supabase = await createClient();
     const user_id = await getUserId();
+    await getAccess(supabase, user_id);
     
     const updates: any = {};
     if (data.clientId !== undefined) updates.client_id = data.clientId;
@@ -378,6 +385,7 @@ export const SupabaseOrdersRepository = {
     if (data.expectedDeliveryDate !== undefined) updates.expected_delivery_date = new Date(data.expectedDeliveryDate).toISOString();
     if (data.totalPrice !== undefined) updates.total_price = data.totalPrice;
     if (data.status !== undefined) updates.status = data.status;
+    if (data.notes !== undefined) updates.notes = data.notes;
     
     if (Object.keys(updates).length > 0) {
       await supabase.from('orders').update(updates).eq('id', orderId);
@@ -388,27 +396,37 @@ export const SupabaseOrdersRepository = {
 
       const { data: existingPayments } = await supabase
         .from('payments')
-        .select('amount, method, created_at')
-        .eq('order_id', orderId);
+        .select('id, amount, method, created_at')
+        .eq('order_id', orderId)
+        .order('created_at', { ascending: true });
       const currentTotal = (existingPayments || []).reduce((sum, p) => sum + Number(p.amount), 0);
       const currentMethod = lastPaymentMethodOf(existingPayments);
 
-      // Same amount and same method: the edit was about something else, so the recorded
-      // payments (their dates and methods) must stay exactly as they are
-      const isPaymentUnchanged = data.totalPaid === currentTotal && (currentTotal === 0 || method === currentMethod);
-
-      if (!isPaymentUnchanged) {
-        // For simplicity, we just delete all existing payments for this order and insert one new payment
+      // Si le total versé augmente, on enregistre uniquement le complément sans effacer les acomptes précédents
+      if (data.totalPaid > currentTotal) {
+        await supabase.from('payments').insert({
+          owner_id: user_id,
+          order_id: orderId,
+          amount: data.totalPaid - currentTotal,
+          method,
+        });
+      } else if (data.totalPaid === 0 && currentTotal > 0) {
         await supabase.from('payments').delete().eq('order_id', orderId);
-
+      } else if (data.totalPaid < currentTotal) {
+        // Correction à la baisse du montant payé
+        await supabase.from('payments').delete().eq('order_id', orderId);
         if (data.totalPaid > 0) {
           await supabase.from('payments').insert({
             owner_id: user_id,
             order_id: orderId,
             amount: data.totalPaid,
-            method
+            method,
           });
         }
+      } else if (data.totalPaid === currentTotal && currentTotal > 0 && method !== currentMethod && existingPayments?.length) {
+        // Même montant mais correction du moyen de paiement sur le dernier versement
+        const latestPayment = existingPayments[existingPayments.length - 1];
+        await supabase.from('payments').update({ method }).eq('id', latestPayment.id);
       }
     }
   },
@@ -416,6 +434,7 @@ export const SupabaseOrdersRepository = {
   async addPayment(orderId: string, amount: number, method: PaymentMethod, signature?: string | null) {
     const supabase = await createClient();
     const user_id = await getUserId();
+    await getAccess(supabase, user_id);
     
     await supabase.from('payments').insert({
       owner_id: user_id,
@@ -559,6 +578,8 @@ export const SupabaseClientsRepository = {
   
   async updateClientMeasurements(id: string, measurements: Record<string, MeasurementValue | null>) {
     const supabase = await createClient();
+    const user_id = await getUserId();
+    await getAccess(supabase, user_id);
     const { data: client } = await supabase.from('clients').select('measurements').eq('id', id).single();
     await supabase.from('clients').update({
       measurements: mergeMeasurements(client?.measurements, measurements)
@@ -567,6 +588,8 @@ export const SupabaseClientsRepository = {
   
   async updateClient(id: string, data: Partial<Client>) {
     const supabase = await createClient();
+    const user_id = await getUserId();
+    await getAccess(supabase, user_id);
     const updates: any = {};
     if (data.firstName !== undefined) updates.first_name = data.firstName;
     if (data.lastName !== undefined) updates.last_name = data.lastName;
@@ -580,6 +603,8 @@ export const SupabaseClientsRepository = {
   
   async deleteClient(id: string) {
     const supabase = await createClient();
+    const user_id = await getUserId();
+    await getAccess(supabase, user_id);
     await supabase.from('clients').delete().eq('id', id);
   }
 };
@@ -589,18 +614,10 @@ export const SupabaseSettingsRepository = {
     const supabase = await createClient();
     const owner_id = await getUserId();
     
-    const { data: settings } = await supabase
-      .from('settings')
-      .select('*')
-      .eq('owner_id', owner_id)
-      .single();
-      
-    // Fetch profile to get default phone and workshop name from registration
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('phone, nom_atelier')
-      .eq('id', owner_id)
-      .single();
+    const [{ data: settings }, { data: profile }] = await Promise.all([
+      supabase.from('settings').select('*').eq('owner_id', owner_id).maybeSingle(),
+      supabase.from('profiles').select('phone, nom_atelier').eq('id', owner_id).maybeSingle(),
+    ]);
       
     if (!settings) {
       return {
@@ -634,6 +651,16 @@ export const SupabaseSettingsRepository = {
     if (data.phone !== undefined) updates.phone = data.phone;
     if (data.logoUrl !== undefined) updates.logo_url = data.logoUrl;
     
-    await supabase.from('settings').upsert(updates, { onConflict: 'owner_id' });
+    const { error } = await supabase.from('settings').upsert(updates, { onConflict: 'owner_id' });
+    if (error) {
+      console.error('Erreur updateSettings:', error.message);
+      throw new Error("Impossible d'enregistrer les paramètres de l'atelier.");
+    }
+
+    const profileUpdates: Record<string, unknown> = {};
+    if (data.workshopName !== undefined) profileUpdates.nom_atelier = data.workshopName;
+    if (Object.keys(profileUpdates).length > 0) {
+      await supabase.from('profiles').update(profileUpdates).eq('id', owner_id);
+    }
   }
 };

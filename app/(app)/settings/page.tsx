@@ -2,34 +2,42 @@
 
 import { useState, useRef, useEffect, Suspense } from "react";
 import { createPortal } from "react-dom";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import CustomSelect from "@/app/components/CustomSelect";
 import PhoneInput from "@/app/components/PhoneInput";
-import { getSettingsAction, updateSettingsAction, getRecoveryCodeAction } from "@/app/actions/settings";
+import { getSettingsAction, updateSettingsAction, getRecoveryCodeAction, changePasswordAction, deleteAccountAction } from "@/app/actions/settings";
 import { getSubscriptionStatus } from "@/app/actions/subscription";
 import { createCheckoutSession, createCustomerPortalSession } from "@/app/actions/stripe";
 import { createPayTechCheckoutSession } from "@/app/actions/paytech";
-import { createClient } from "@/utils/supabase/client";
 import ConfirmDialog from "@/app/components/ConfirmDialog";
+import { PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH } from "@/lib/constants/password";
+import { THEME_STORAGE_KEY, type ThemeChoice } from "@/lib/theme";
 import { useTranslations } from "next-intl";
 
 type Tab = "profil" | "abonnement" | "preferences" | "securite";
 
 function SettingsContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const initialTab = (searchParams.get("tab") as Tab) || "profil";
 
   const [activeTab, setActiveTab] = useState<Tab>(initialTab);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [removeLogo, setRemoveLogo] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   const [isDeleteAccountModalOpen, setIsDeleteAccountModalOpen] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [passwordUpdateStatus, setPasswordUpdateStatus] = useState<"idle" | "loading" | "success">("idle");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
+  const [themeChoice, setThemeChoice] = useState<ThemeChoice>("light");
   const [preferencesUpdateStatus, setPreferencesUpdateStatus] = useState<"idle" | "loading" | "success">("idle");
   const [profileUpdateStatus, setProfileUpdateStatus] = useState<"idle" | "loading" | "success">("idle");
   const [settings, setSettings] = useState<any>(null);
@@ -51,6 +59,12 @@ function SettingsContent() {
 
   useEffect(() => {
     setMounted(true);
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) as ThemeChoice | null;
+      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "system") {
+        setThemeChoice(savedTheme);
+      }
+    } catch {}
     getSettingsAction().then(data => {
       if (data) {
         setSettings(data);
@@ -72,6 +86,9 @@ function SettingsContent() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setLogoFile(file);
+      setRemoveLogo(false);
+      setProfileError(null);
       const url = URL.createObjectURL(file);
       setLogoUrl(url);
     }
@@ -79,6 +96,8 @@ function SettingsContent() {
 
   const handleRemoveLogo = () => {
     setLogoUrl(null);
+    setLogoFile(null);
+    setRemoveLogo(true);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -89,13 +108,12 @@ function SettingsContent() {
     if (!currentPassword || !newPassword) return;
 
     setPasswordUpdateStatus("loading");
+    setPasswordError(null);
 
-    const supabase = createClient();
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    const res = await changePasswordAction(currentPassword, newPassword);
 
-    if (error) {
-      console.error("Erreur de mise à jour du mot de passe:", error.message);
-      alert("Erreur: " + error.message);
+    if (res?.error) {
+      setPasswordError(res.error);
       setPasswordUpdateStatus("idle");
       return;
     }
@@ -104,37 +122,49 @@ function SettingsContent() {
     setCurrentPassword("");
     setNewPassword("");
 
-    // Clear success message after 3 seconds
     setTimeout(() => setPasswordUpdateStatus("idle"), 3000);
   };
 
   const handleUpdatePreferences = (e: React.FormEvent) => {
     e.preventDefault();
     setPreferencesUpdateStatus("loading");
-
-    // Simulate API call
-    setTimeout(() => {
-      setPreferencesUpdateStatus("success");
-      setTimeout(() => setPreferencesUpdateStatus("idle"), 3000);
-    }, 1000);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, themeChoice);
+      const isDark =
+        themeChoice === "dark" ||
+        (themeChoice === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", isDark);
+    } catch {}
+    setPreferencesUpdateStatus("success");
+    setTimeout(() => setPreferencesUpdateStatus("idle"), 3000);
   };
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfileUpdateStatus("loading");
+    setProfileError(null);
 
     const formData = new FormData(e.target as HTMLFormElement);
-    const data = {
-      workshopName: formData.get("workshopName"),
-      slogan: formData.get("slogan"),
-      address: formData.get("address"),
-      phone: formData.get("phone"),
-      logoUrl: logoUrl,
-    };
+    if (removeLogo) {
+      formData.set("removeLogo", "true");
+    } else if (logoFile) {
+      formData.set("logoFile", logoFile);
+    }
 
-    await updateSettingsAction(data);
+    const res = await updateSettingsAction(formData);
+    if (res?.error) {
+      setProfileError(res.error);
+      setProfileUpdateStatus("idle");
+      return;
+    }
 
+    if (res?.logoUrl !== undefined) {
+      setLogoUrl(res.logoUrl);
+    }
+    setLogoFile(null);
+    setRemoveLogo(false);
     setProfileUpdateStatus("success");
+    router.refresh();
     setTimeout(() => setProfileUpdateStatus("idle"), 3000);
   };
 
@@ -307,7 +337,10 @@ function SettingsContent() {
                   </div>
                 </div>
 
-                <div className="pt-6 border-t border-gray-100 flex items-center justify-end gap-4">
+                <div className="pt-6 border-t border-gray-100 flex flex-wrap items-center justify-end gap-4">
+                  {profileError && (
+                    <span className="text-sm text-red-600 font-medium">{profileError}</span>
+                  )}
                   {profileUpdateStatus === "success" && (
                     <span className="text-sm text-green-600 font-medium flex items-center gap-1 animate-in fade-in">
                       <span aria-hidden="true" className="material-symbols-outlined text-lg">check_circle</span>
@@ -465,33 +498,41 @@ function SettingsContent() {
 
               <form onSubmit={handleUpdatePreferences} className="space-y-6">
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-800 mb-3">{tPref("notifications")}</h4>
-                  <div className="space-y-3">
-                    <label className="flex items-center gap-3 cursor-pointer">
-                      <input type="checkbox" defaultChecked className="w-4 h-4 text-brand bg-gray-100 border-gray-300 rounded focus:ring-brand" />
-                      <span className="text-sm text-gray-700">{tPref("alertDelivery")}</span>
-                    </label>
-                    <label className="flex items-center gap-3 cursor-pointer">
-                      <input type="checkbox" defaultChecked className="w-4 h-4 text-brand bg-gray-100 border-gray-300 rounded focus:ring-brand" />
-                      <span className="text-sm text-gray-700">{tPref("alertFitting")}</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-gray-100">
                   <h4 className="text-sm font-semibold text-gray-800 mb-3">{tPref("theme")}</h4>
-                  <div className="flex gap-4">
+                  <div className="flex flex-wrap gap-6">
                     <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="radio" name="theme" value="light" defaultChecked className="w-4 h-4 text-brand bg-gray-100 border-gray-300 focus:ring-brand" />
+                      <input
+                        type="radio"
+                        name="theme"
+                        value="light"
+                        checked={themeChoice === "light"}
+                        onChange={() => setThemeChoice("light")}
+                        className="w-4 h-4 text-brand bg-gray-100 border-gray-300 focus:ring-brand"
+                      />
                       <span className="text-sm text-gray-700">{tPref("light")}</span>
                     </label>
-                    <div className="flex items-center gap-2 cursor-not-allowed group">
-                      <input type="radio" name="theme" value="dark" disabled className="w-4 h-4 text-brand bg-gray-100 border-gray-300 focus:ring-brand opacity-50 cursor-not-allowed" />
-                      <span className="text-sm text-gray-500">{tPref("dark")}</span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 uppercase tracking-wider border border-amber-200" title={tPref("premiumTitle")}>
-                        {tPref("premium")}
-                      </span>
-                    </div>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="theme"
+                        value="dark"
+                        checked={themeChoice === "dark"}
+                        onChange={() => setThemeChoice("dark")}
+                        className="w-4 h-4 text-brand bg-gray-100 border-gray-300 focus:ring-brand"
+                      />
+                      <span className="text-sm text-gray-700">{tPref("dark")}</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="theme"
+                        value="system"
+                        checked={themeChoice === "system"}
+                        onChange={() => setThemeChoice("system")}
+                        className="w-4 h-4 text-brand bg-gray-100 border-gray-300 focus:ring-brand"
+                      />
+                      <span className="text-sm text-gray-700">Automatique</span>
+                    </label>
                   </div>
                 </div>
 
@@ -539,12 +580,17 @@ function SettingsContent() {
                       <input
                         type="password"
                         required
+                        minLength={PASSWORD_MIN_LENGTH}
+                        maxLength={PASSWORD_MAX_LENGTH}
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="••••••••"
                         className="w-full md:w-2/3 px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand focus:border-brand outline-none transition-all"
                       />
                     </div>
+                    {passwordError && (
+                      <p className="text-sm text-red-600 font-medium">{passwordError}</p>
+                    )}
                     <div className="flex items-center gap-4">
                       <button
                         type="submit"
@@ -615,13 +661,21 @@ function SettingsContent() {
                   {tModals("cancel")}
                 </button>
                 <button
-                  onClick={() => {
-                    setIsDeleteAccountModalOpen(false);
-                    alert("Compte supprimé (simulation) !");
+                  disabled={isDeletingAccount}
+                  onClick={async () => {
+                    setIsDeletingAccount(true);
+                    const res = await deleteAccountAction();
+                    if (res?.error) {
+                      setIsDeletingAccount(false);
+                      setIsDeleteAccountModalOpen(false);
+                      setPayTechError(res.error);
+                      return;
+                    }
+                    window.location.href = "/";
                   }}
-                  className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors shadow-sm"
+                  className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors shadow-sm disabled:opacity-50"
                 >
-                  {tModals("confirmDelete")}
+                  {isDeletingAccount ? "Suppression..." : tModals("confirmDelete")}
                 </button>
               </div>
             </div>

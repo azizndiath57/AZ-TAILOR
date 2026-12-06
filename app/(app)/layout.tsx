@@ -1,6 +1,5 @@
 import React from "react";
 import NotificationsDropdown from "@/app/components/NotificationsDropdown";
-import { createClient } from "@/utils/supabase/server";
 import { signout } from "@/app/(auth)/connexion/actions";
 import Navigation from "./Navigation"; // We'll create this
 import SubscriptionGuard from "@/app/components/SubscriptionGuard";
@@ -10,22 +9,11 @@ import LanguageSwitcher from "@/app/components/LanguageSwitcher";
 import ThemeToggle from "@/app/components/ThemeToggle";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const subscriptionStatus = await getSubscriptionStatus();
-  const settings = await getSettingsAction();
-
-  let isAdmin = false;
-  if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-    if (profile?.role === 'admin') {
-      isAdmin = true;
-    }
-  }
+  const [subscriptionStatus, settings] = await Promise.all([
+    getSubscriptionStatus(),
+    getSettingsAction(),
+  ]);
+  const isAdmin = subscriptionStatus.isExempt;
 
   return (
     <div className="app-shell bg-gray-50 text-gray-900 min-h-screen flex flex-col md:flex-row overflow-x-hidden print:min-h-0 print:bg-white">

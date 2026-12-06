@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { DashboardRepository, OrdersRepository, SettingsRepository } from "@/lib/data-access";
 import GlobalSearch from "@/app/components/GlobalSearch";
-import NotificationsDropdown from "@/app/components/NotificationsDropdown";
 import { updateOrderStatusAction } from "@/app/(app)/orders/actions";
 import DashboardDateFilter from "@/app/components/DashboardDateFilter";
 
@@ -12,17 +11,18 @@ export default async function DashboardPage({
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
   const { from, to } = await searchParams;
-  
-  const stats = await DashboardRepository.getStats(from, to);
-  const allOrders = await OrdersRepository.getOrders();
-  const settings = await SettingsRepository.getSettings();
-  
+
+  const [stats, allOrders, settings, t] = await Promise.all([
+    DashboardRepository.getStats(from, to),
+    OrdersRepository.getOrders(),
+    SettingsRepository.getSettings(),
+    getTranslations("Dashboard"),
+  ]);
+
   const tasks = allOrders
     .filter(o => o.status === 'en_attente' || o.status === 'en_cours')
     .sort((a, b) => a.expectedDeliveryDate.getTime() - b.expectedDeliveryDate.getTime())
     .slice(0, 4);
-
-  const t = await getTranslations("Dashboard");
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
@@ -35,7 +35,6 @@ export default async function DashboardPage({
           </div>
           <div className="hidden md:flex items-center gap-4">
             <GlobalSearch />
-            <NotificationsDropdown />
           </div>
         </div>
         
