@@ -151,21 +151,26 @@ function SettingsContent() {
       formData.set("logoFile", logoFile);
     }
 
-    const res = await updateSettingsAction(formData);
-    if (res?.error) {
-      setProfileError(res.error);
-      setProfileUpdateStatus("idle");
-      return;
-    }
+    try {
+      const res = await updateSettingsAction(formData);
+      if (res?.error) {
+        setProfileError(res.error);
+        setProfileUpdateStatus("idle");
+        return;
+      }
 
-    if (res?.logoUrl !== undefined) {
-      setLogoUrl(res.logoUrl);
+      if (res?.logoUrl !== undefined) {
+        setLogoUrl(res.logoUrl);
+      }
+      setLogoFile(null);
+      setRemoveLogo(false);
+      setProfileUpdateStatus("success");
+      router.refresh();
+      setTimeout(() => setProfileUpdateStatus("idle"), 3000);
+    } catch (err: any) {
+      setProfileError(err?.message || "Erreur lors de l'enregistrement (fichier trop volumineux ou connexion interrompue).");
+      setProfileUpdateStatus("idle");
     }
-    setLogoFile(null);
-    setRemoveLogo(false);
-    setProfileUpdateStatus("success");
-    router.refresh();
-    setTimeout(() => setProfileUpdateStatus("idle"), 3000);
   };
 
   return (
