@@ -64,9 +64,9 @@ function Stitch() {
 function Bullets({ items }: { items: string[] }) {
   return (
     <motion.ul className="space-y-3" variants={bullets} initial="hidden" whileInView="show" viewport={{ once: true }}>
-      {items.map((item) => (
-        <motion.li key={item} variants={bullet} className="flex items-center gap-3 text-primary font-label-md">
-          <motion.span variants={pop} className="material-symbols-outlined text-secondary text-xl">check_circle</motion.span> {item}
+      {items.map((item, index) => (
+        <motion.li key={index} variants={bullet} className="flex items-center gap-3 text-primary font-label-md">
+          <motion.span aria-hidden="true" variants={pop} className="material-symbols-outlined text-secondary text-xl">check_circle</motion.span> {item}
         </motion.li>
       ))}
     </motion.ul>
@@ -116,6 +116,7 @@ export default function Features() {
               transition={{ duration: 0.9, delay: index * 0.12, ease: EASE_OUT }}
             >
               <motion.span
+                aria-hidden="true"
                 className="material-symbols-outlined text-error text-4xl mb-4 inline-block"
                 initial={{ scale: 0, rotate: -30 }}
                 whileInView={{ scale: 1, rotate: 0 }}
@@ -202,7 +203,7 @@ export default function Features() {
               </FadeInUp>
               <FadeInUp delay={200} className="order-1 lg:order-2 space-y-6">
                 <div className="h-12 w-12 rounded-full bg-secondary-container flex items-center justify-center">
-                  <span className="material-symbols-outlined text-on-secondary-container">straighten</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-on-secondary-container">straighten</span>
                 </div>
                 <h3 className="font-headline-sm text-xl md:text-2xl font-bold text-primary">{t('feature1Title')}</h3>
                 <p className="font-body-md text-body-md text-on-surface-variant">
@@ -216,7 +217,7 @@ export default function Features() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <FadeInUp delay={100} className="space-y-6">
                 <div className="h-12 w-12 rounded-full bg-secondary-container flex items-center justify-center">
-                  <span className="material-symbols-outlined text-on-secondary-container">receipt_long</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-on-secondary-container">receipt_long</span>
                 </div>
                 <h3 className="font-headline-sm text-xl md:text-2xl font-bold text-primary">{t('feature2Title')}</h3>
                 <p className="font-body-md text-body-md text-on-surface-variant">
@@ -236,7 +237,7 @@ export default function Features() {
                   <div className="flex justify-between items-start border-b border-outline-variant/20 pb-4">
                     <div className="flex items-center gap-3">
                       <motion.div variants={pop} className="w-10 h-10 rounded bg-secondary/10 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-secondary text-lg">receipt_long</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-secondary text-lg">receipt_long</span>
                       </motion.div>
                       <div className="space-y-2">
                         <Bar className="w-24 h-3 bg-outline-variant/40 rounded" />
@@ -262,7 +263,7 @@ export default function Features() {
                   <div className="mt-auto relative z-10 translate-y-2 translate-x-2">
                     <motion.div variants={bubble} className="ml-auto w-4/5 origin-bottom-right bg-[#e7ffdb] rounded-2xl rounded-tr-none p-4 border border-[#d3e5c9]">
                       <div className="flex items-center gap-2 mb-3">
-                        <span className="material-symbols-outlined text-green-600 text-sm">chat</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-green-600 text-sm">chat</span>
                         <div className="w-20 h-2 bg-green-700/40 rounded"></div>
                       </div>
                       <div className="w-full h-2 bg-green-700/30 rounded mb-2"></div>
@@ -270,6 +271,7 @@ export default function Features() {
                       <div className="flex items-center justify-between">
                         <div className="w-2/3 h-2 bg-green-700/30 rounded"></div>
                         <motion.span
+                          aria-hidden="true"
                           variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { delay: 1.3 } } }}
                           className="material-symbols-outlined text-sky-500 text-base leading-none"
                         >

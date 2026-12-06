@@ -40,12 +40,12 @@ export default function Pricing() {
               <span className="text-primary-fixed-dim font-label-sm">/{t('monthly').toLowerCase()}</span>
             </div>
             <ul className="space-y-4 mb-8 flex-1">
-              <li className="flex items-center gap-3 font-body-sm"><span className="material-symbols-outlined text-secondary text-xl">check</span> {t('features.clientsUnl')}</li>
-              <li className="flex items-center gap-3 font-body-sm"><span className="material-symbols-outlined text-secondary text-xl">check</span> {t('features.customLogo')}</li>
-              <li className="flex items-center gap-3 font-body-sm"><span className="material-symbols-outlined text-secondary text-xl">check</span> {t('features.whatsapp')}</li>
-              <li className="flex items-center gap-3 font-body-sm"><span className="material-symbols-outlined text-secondary text-xl">check</span> {t('features.analytics')}</li>
+              <li className="flex items-center gap-3 font-body-sm"><span aria-hidden="true" className="material-symbols-outlined text-secondary text-xl">check</span> {t('features.clientsUnl')}</li>
+              <li className="flex items-center gap-3 font-body-sm"><span aria-hidden="true" className="material-symbols-outlined text-secondary text-xl">check</span> {t('features.customLogo')}</li>
+              <li className="flex items-center gap-3 font-body-sm"><span aria-hidden="true" className="material-symbols-outlined text-secondary text-xl">check</span> {t('features.whatsapp')}</li>
+              <li className="flex items-center gap-3 font-body-sm"><span aria-hidden="true" className="material-symbols-outlined text-secondary text-xl">check</span> {t('features.analytics')}</li>
             </ul>
-            <MagneticButton href="/connexion" className="w-full bg-secondary text-on-secondary py-3 rounded-full font-label-md hover:bg-on-secondary-container transition-colors">
+            <MagneticButton href="/inscription" className="w-full bg-secondary text-on-secondary py-3 rounded-full font-label-md hover:bg-on-secondary-container transition-colors">
               {t('startTrial')}
             </MagneticButton>
           </FadeInUp>
@@ -58,12 +58,12 @@ export default function Pricing() {
               <span className="text-on-surface-variant font-label-sm">/{t('monthly').toLowerCase()}</span>
             </div>
             <ul className="space-y-4 mb-8 flex-1">
-              <li className="flex items-center gap-3 text-on-surface-variant font-body-sm"><span className="material-symbols-outlined text-primary text-xl">check</span> {t('features.ordersUnl')}</li>
-              <li className="flex items-center gap-3 text-on-surface-variant font-body-sm"><span className="material-symbols-outlined text-primary text-xl">check</span> {t('features.employees')}</li>
-              <li className="flex items-center gap-3 text-on-surface-variant font-body-sm"><span className="material-symbols-outlined text-primary text-xl">check</span> {t('features.multiShop')}</li>
-              <li className="flex items-center gap-3 text-on-surface-variant font-body-sm"><span className="material-symbols-outlined text-primary text-xl">check</span> {t('features.support')}</li>
+              <li className="flex items-center gap-3 text-on-surface-variant font-body-sm"><span aria-hidden="true" className="material-symbols-outlined text-primary text-xl">check</span> {t('features.ordersUnl')}</li>
+              <li className="flex items-center gap-3 text-on-surface-variant font-body-sm"><span aria-hidden="true" className="material-symbols-outlined text-primary text-xl">check</span> {t('features.employees')}</li>
+              <li className="flex items-center gap-3 text-on-surface-variant font-body-sm"><span aria-hidden="true" className="material-symbols-outlined text-primary text-xl">check</span> {t('features.multiShop')}</li>
+              <li className="flex items-center gap-3 text-on-surface-variant font-body-sm"><span aria-hidden="true" className="material-symbols-outlined text-primary text-xl">check</span> {t('features.support')}</li>
             </ul>
-            <a href="https://wa.me/221778685084?text=Bonjour,%20je%20suis%20int%C3%A9ress%C3%A9%20par%20la%20formule%20Premium%20pour%20AZ-TAILOR." target="_blank" rel="noopener noreferrer" className="block text-center w-full py-3 rounded-full border border-primary text-primary font-label-md hover:bg-primary/5 transition-colors">
+            <a href={`https://wa.me/221778685084?text=${encodeURIComponent(t('whatsappMessage'))}`} target="_blank" rel="noopener noreferrer" className="block text-center w-full py-3 rounded-full border border-primary text-primary font-label-md hover:bg-primary/5 transition-colors">
               {t('choosePlan')}
             </a>
           </FadeInUp>

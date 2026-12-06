@@ -273,7 +273,7 @@
     "ref": "Réf"
   },
   "Language": {
-    "fr": "Tubab",
+    "fr": "Français",
     "wo": "Wolof"
   },
   "Clients": {
@@ -334,7 +334,7 @@
       "solutionTitle1": "Sa atelye bi yépp,",
       "solutionTitle2": "ci sa poos.",
       "feature1Title": "Kaye natt bu xarala",
-      "feature1Text": "Binda l 30 bërëb natt ci kiliyaan bu nekk. Jum ci dog bi jeex na. Gisaatal mbirum kiliyaan ci benn saa ndax seet gu gaaw gi.",
+      "feature1Text": "Bindal 30 bërëb natt ci kiliyaan bu nekk. Jum ci dog bi jeex na. Gisaatal mbirum kiliyaan ci benn saa ndax seet gu gaaw gi.",
       "feature1Bullet1": "Mbirum kiliyaan yu leer",
       "feature1Bullet2": "Kaye natt yi wéés",
       "feature1Bullet3": "Nataal modèl yi ñu bëgg",
@@ -366,6 +366,7 @@
       "popular": "Lu ñu gën a ràññee",
       "startTrial": "Tambali ci 14 fan lu amul njëg",
       "choosePlan": "Tambali",
+      "whatsappMessage": "Nanga def, bëgg naa xam lu gën a leer ci formule Atelye bu mag gi ci AZ-TAILOR.",
       "features": {
         "clients50": "Ba ci 20 kiliyaan",
         "invoicing": "Faktiir yu normal",
@@ -389,8 +390,24 @@
       "about": "Ci mbir",
       "contact": "Jokkoo",
       "privacy": "Sart yiy aaru sa mbir",
-      "terms": "SART YI ÑUY JAAY",
+      "terms": "Sart yi ñuy jaay",
       "rights": "Àq yépp a ngi ci moomeelam."
     }
+  },
+  "About": {
+    "eyebrow": "Ci mbir",
+    "title": "Ci atelye yi la juddoo, du ci biro yi",
+    "lead": "AZ-TAILOR ap jumtukaayu yor atelye la bu ñu defar ngir tayer yi ak ñuy ñaw ci Afrig Sowwu-jant.",
+    "p1": "Xalaat bi dafa jóge ci benn gis-gis bu yomb : ci bariy atelye, natt yi dañu leen di bind ci kaye. Kaye bi dafay réer, walla daa bi di tuuru, walla xët bi di xotti. Kon ñu dellu di jëlati natt yi. Di ko defaat. Ci biir loolu, kenn xamul ñan ñoo wara génne seen komaand ayu-bés bii, walla ku joxe ndëbël ak ku desee fay.",
+    "highlight": "Du ñàkk a fonk liggéey bi. Ñàkk jumtukaay la.",
+    "p2": "Def naa ay ayu-bés may wër ci atelye ñaw yi ci Ndakaaru, di xool ni liggéey bi di doxee. Fépp benn la : xam-xam bu rëy ci masin bi, waaye ci wet ga, benn kaye bu rëbb foo xam ne natt yi, ndëbël yi ak bés yi dañu ciy réer. Du mukk ñàkk a fonk liggéey bi, ñàkk jumtukaay rekk la — kenn xalaatul woon a defar dara ngir ñoom. Ma dogu ci dugg ci, te AZ-TAILOR mooy njariñ li.",
+    "h2Goal": "Li nu bëggoon a def",
+    "p3": "Jumtukaay buy dox ci portabal, ndax loolu la tayer yi yor ci seen poos. Buy wax ci FCFA. Buy nangu Wave ak Orange Money, du kart bank rekk. Te buy mëna dox sax su internet bi neexul.",
+    "p4": "Kiliyaan bu nekk benn yoon lañu koy natt. Komaand bu nekk dafay denc nataalu piis bi. Bés bu nekk dafay feeñ bala muy tar. Te bu yére bi paree, kiliyaan bi dina jot yëgle ci saasi.",
+    "h2Status": "Fi nu tollu",
+    "p5": "AZ-TAILOR mi ngi ci sumbub bêta bi ñu ubbi dalee 02/09/2026. Jumtukaay bi ci Ndakaaru lañu koy yeesal, te dafay màgg ci di déglu atelye yi koy jëfandikoo.",
+    "p6": "Soo dee tayer walla kuy ñaw te am lu la ci ñàkk, wax nu ko. Nii la jumtukaay bi di màggee.",
+    "cta": "Tambali ci lu amul njëg",
+    "backHome": "Dellu ci dalal bi"
   }
 }

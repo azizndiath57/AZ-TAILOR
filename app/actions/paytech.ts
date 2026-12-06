@@ -27,8 +27,6 @@ export async function createPayTechCheckoutSession() {
     const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aztailor.org').replace(/\/$/, '');
 
     // PayTech n'accepte que 'prod' ou 'test' pour l'environnement
-    const paytechEnv = (process.env.PAYTECH_ENV || process.env.NODE_ENV) === "production" ? "prod" : "test";
-
     // Si l'utilisateur a mis "live" dans son .env par erreur, on force à "prod"
     const finalEnv = (process.env.PAYTECH_ENV === "live" || process.env.PAYTECH_ENV === "prod") ? "prod" : "test";
 

@@ -8,19 +8,30 @@ import { useTranslations } from "next-intl";
 export default function Footer() {
   const t = useTranslations("Landing.Footer");
   return (
-    <footer id="blog" className="bg-tertiary text-on-tertiary pt-24 pb-8 relative overflow-hidden">
+    <footer className="bg-tertiary text-on-tertiary pt-24 pb-8 relative overflow-hidden">
       <div className="absolute top-0 left-0 w-full h-1 bg-secondary"></div>
       
       <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
         <FadeInUp className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
           <div className="col-span-1 md:col-span-2">
-            <Link href="/" className="flex items-center gap-4 mb-6">
-              {/* Cannot use next/image with external googleusercontent without config, using img */}
-              <img 
-                alt="AZ-TAILOR Logo" 
-                className="h-10 w-auto brightness-0 invert" 
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPCefO8PyzbTxUOQCr0tC4ALkSNYcKjW5bsq10GxZaKRnmr3e36tn8wWUxemYbZMwhyum7XPZcqT3bicCRbt3luOiXBScNont8ngmdNV2_HdWs2RgTkPEzJRg5EWPMCfcLNqkfE_-En77c7fnnro3RymBfGKgIUIkx1BzYr7xQYhAPIxMDobqKEq-FglRt9aVqbmeC0_17N2YFxn_Mwmruv7dJ88V1Ri8s8DGVxXNI3TDjTruC6Br7Lw" 
-              />
+            <Link href="/" className="flex items-center gap-4 mb-6 group">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="h-8 w-8 text-brand group-hover:rotate-12 transition-transform duration-300"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="9.5" cy="9.5" r="1.5" fill="currentColor" />
+                <circle cx="14.5" cy="9.5" r="1.5" fill="currentColor" />
+                <circle cx="9.5" cy="14.5" r="1.5" fill="currentColor" />
+                <circle cx="14.5" cy="14.5" r="1.5" fill="currentColor" />
+              </svg>
               <span className="font-headline-sm text-headline-sm font-bold tracking-tight">
                 AZ-TAILOR
               </span>
@@ -33,8 +44,8 @@ export default function Footer() {
           <div>
             <h4 className="font-label-lg font-bold mb-6">{t('product')}</h4>
             <ul className="space-y-4">
-              <li><Link href="#solutions" className="text-tertiary-fixed-dim hover:text-white transition-colors font-body-sm">{t('features')}</Link></li>
-              <li><Link href="#tarifs" className="text-tertiary-fixed-dim hover:text-white transition-colors font-body-sm">{t('pricing')}</Link></li>
+              <li><Link href="/#solutions" className="text-tertiary-fixed-dim hover:text-white transition-colors font-body-sm">{t('features')}</Link></li>
+              <li><Link href="/#tarifs" className="text-tertiary-fixed-dim hover:text-white transition-colors font-body-sm">{t('pricing')}</Link></li>
             </ul>
           </div>
           

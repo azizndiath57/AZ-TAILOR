@@ -33,9 +33,11 @@ export default function LanguageSwitcher() {
     <div className="relative" ref={dropdownRef}>
       <button 
         onClick={() => setIsOpen(!isOpen)}
+        aria-label="Changer de langue"
+        aria-expanded={isOpen}
         className="flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
       >
-        <span className="material-symbols-outlined text-[20px]">language</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[20px]">language</span>
         <span className="uppercase">{locale}</span>
       </button>
       

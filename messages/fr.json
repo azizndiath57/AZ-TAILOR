@@ -314,8 +314,8 @@
       "startFree": "Commencer gratuitement"
     },
     "Hero": {
-      "title1": "Fàttel kaye yi.",
-      "title2": "Yoral sa atelye ni mu ware.",
+      "title1": "Oubliez les cahiers.",
+      "title2": "Gérez votre atelier comme il se doit.",
       "subtitle": "AZ-TAILOR centralise vos mesures, vos tissus et vos paiements en un seul endroit. Conçu par et pour les artisans de l'élégance.",
       "startFree": "Commencer gratuitement",
       "demo": "Voir la démo",
@@ -366,6 +366,7 @@
       "popular": "Populaire",
       "startTrial": "Essai gratuit 14 jours",
       "choosePlan": "Commencer",
+      "whatsappMessage": "Bonjour, je suis intéressé par la formule Grand Atelier pour AZ-TAILOR.",
       "features": {
         "clients50": "Jusqu'à 20 clients",
         "invoicing": "Factures standards",
@@ -389,8 +390,24 @@
       "about": "À propos",
       "contact": "Contact",
       "privacy": "Politique de confidentialité",
-      "terms": "CONDITIONS GÉNÉRALES DE VENTE",
+      "terms": "Conditions générales de vente",
       "rights": "Tous droits réservés."
     }
+  },
+  "About": {
+    "eyebrow": "À Propos",
+    "title": "Né dans les ateliers, pas dans les bureaux",
+    "lead": "AZ-TAILOR est un outil de gestion pensé pour les tailleurs et les couturières d'Afrique de l'Ouest.",
+    "p1": "L'idée est partie d'un constat simple : dans la plupart des ateliers, les mesures sont notées dans un cahier. Le cahier se perd, ou l'encre bave, ou la page se déchire. Alors on reprend les mesures de la cliente. Encore. Pendant ce temps, personne ne sait vraiment quelles commandes doivent sortir cette semaine, ni qui a versé son acompte et qui doit encore le solde.",
+    "highlight": "Ce n'est pas un problème de sérieux. C'est un problème d'outil.",
+    "p2": "J'ai passé quelques semaines à traîner dans des ateliers de couture à Dakar, à regarder comment le travail s'organise vraiment. Partout la même chose : un savoir-faire impressionnant sur la machine, et à côté, un cahier corné où se perdaient les mesures, les acomptes et les échéances. Ce n'est jamais un manque de sérieux, c'est un manque d'outil — personne n'avait pensé à construire quelque chose pour eux. J'ai décidé de m'y mettre, et AZ-TAILOR est le résultat.",
+    "h2Goal": "Ce qu'on a voulu faire",
+    "p3": "Un outil qui marche sur un téléphone, parce que c'est ce que les tailleurs ont dans la poche. Qui parle en FCFA. Qui accepte Wave et Orange Money, pas seulement la carte bancaire. Et qui reste utilisable même quand la connexion est mauvaise.",
+    "p4": "Chaque cliente n'est mesurée qu'une seule fois. Chaque commande garde la photo de son tissu. Chaque échéance est visible avant qu'il ne soit trop tard. Et quand une tenue est prête, la cliente est prévenue automatiquement.",
+    "h2Status": "Où on en est",
+    "p5": "AZ-TAILOR est en version bêta disponible depuis 02/09/2026. L'outil est développé depuis Dakar, et il évolue en écoutant les ateliers qui l'utilisent.",
+    "p6": "Si tu es tailleur ou couturière et qu'il te manque une fonction, dis-le nous. C'est comme ça que le produit se construit.",
+    "cta": "Commencer gratuitement",
+    "backHome": "Retour à l'accueil"
   }
 }

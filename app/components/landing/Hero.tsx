@@ -167,14 +167,14 @@ export default function Hero() {
           transition={{ duration: 0.9, delay: 1.3, ease: EASE_OUT }}
         >
           <MagneticButton
-            href="/connexion"
+            href="/inscription"
             className="w-full sm:w-auto bg-brand text-white font-label-md font-bold px-8 py-4 rounded-full hover:bg-secondary transition-colors"
           >
             {t('startFree')}
           </MagneticButton>
 
           <Link
-            href="/connexion"
+            href="/#solutions"
             className="w-full sm:w-auto border-[1.5px] border-white/40 text-white font-label-md font-bold px-8 py-4 rounded-full hover:border-white hover:bg-white/10 transition-colors"
           >
             {t('demo')}
@@ -251,7 +251,7 @@ export default function Hero() {
           ))}
         </dl>
         <MagneticButton
-          href="/connexion"
+          href="/inscription"
           className="w-full md:w-auto bg-brand text-white font-label-md font-bold px-8 py-4 rounded-xl hover:bg-secondary transition-colors"
         >
           <span className="flex items-center gap-2">

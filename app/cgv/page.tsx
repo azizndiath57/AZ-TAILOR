@@ -78,7 +78,7 @@ export default function CGVPage() {
                       <td className="border border-outline-variant/30 px-4 py-3">Commandes illimitées, 1 utilisateur</td>
                     </tr>
                     <tr>
-                      <td className="border border-outline-variant/30 px-4 py-3 font-medium">Atelier</td>
+                      <td className="border border-outline-variant/30 px-4 py-3 font-medium">Grand Atelier</td>
                       <td className="border border-outline-variant/30 px-4 py-3">12 000 FCFA / mois</td>
                       <td className="border border-outline-variant/30 px-4 py-3">Commandes illimitées, plusieurs utilisateurs</td>
                     </tr>

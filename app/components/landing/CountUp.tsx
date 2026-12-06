@@ -10,7 +10,10 @@ interface CountUpProps {
   className?: string;
 }
 
-const format = (n: number) => Math.round(n).toLocaleString("fr-FR");
+const format = (n: number) =>
+  Math.round(n)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
 
 export default function CountUp({ value, duration = 1.4, className }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);

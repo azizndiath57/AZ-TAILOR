@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import MagneticButton from "./MagneticButton";
 import Image from "next/image";
@@ -11,6 +12,8 @@ import { useTranslations } from "next-intl";
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const t = useTranslations("Landing.Navbar");
   const { scrollY } = useScroll();
 
@@ -53,22 +56,20 @@ export default function Navbar() {
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-8">
           <Link
-            className="font-label-md text-label-md text-secondary font-bold border-b-2 border-secondary py-1"
-            href="#solutions"
+            className={
+              isHome
+                ? "font-label-md text-label-md text-secondary font-bold border-b-2 border-secondary py-1"
+                : "font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-1 hover:-translate-y-0.5 duration-200"
+            }
+            href="/#solutions"
           >
             {t('solutions')}
           </Link>
           <Link
             className="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-1 hover:-translate-y-0.5 duration-200"
-            href="#tarifs"
+            href="/#tarifs"
           >
             {t('tarifs')}
-          </Link>
-          <Link
-            className="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-1 hover:-translate-y-0.5 duration-200"
-            href="#blog"
-          >
-            {t('blog')}
           </Link>
         </div>
 
@@ -85,7 +86,7 @@ export default function Navbar() {
           </Link>
           <div className="hidden md:block">
             <MagneticButton
-              href="/connexion"
+              href="/inscription"
               className="bg-secondary text-on-secondary font-label-md text-label-md px-6 py-3 rounded-full hover:bg-on-secondary-container transition-colors"
             >
               {t('startFree')}
@@ -97,8 +98,9 @@ export default function Navbar() {
             className="md:hidden p-2 text-primary focus:outline-none"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle menu"
+            aria-expanded={isMobileMenuOpen}
           >
-            <span className="material-symbols-outlined text-[28px]">
+            <span aria-hidden="true" className="material-symbols-outlined text-[28px]">
               {isMobileMenuOpen ? "close" : "menu"}
             </span>
           </button>
@@ -108,20 +110,29 @@ export default function Navbar() {
       {/* Mobile Navigation Menu */}
       <AnimatePresence>
       {isMobileMenuOpen && (
-        <motion.div
-          className="md:hidden absolute top-20 left-0 w-full bg-surface border-b border-outline-variant/10 py-4 px-margin-mobile flex flex-col gap-4 origin-top"
-          initial={{ opacity: 0, y: -12, scaleY: 0.9 }}
-          animate={{ opacity: 1, y: 0, scaleY: 1 }}
-          exit={{ opacity: 0, y: -12, scaleY: 0.9 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <Link href="#solutions" onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-primary font-bold">{t('solutions')}</Link>
-          <Link href="#tarifs" onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-on-surface-variant">{t('tarifs')}</Link>
-          <Link href="#blog" onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-on-surface-variant">{t('blog')}</Link>
-          <hr className="border-outline-variant/20 my-2" />
-          <Link href="/connexion" onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-primary font-bold text-center">{t('login')}</Link>
-          <Link href="/connexion" onClick={() => setIsMobileMenuOpen(false)} className="bg-secondary text-on-secondary text-center font-bold py-3 rounded-full mt-2">{t('startFree')}</Link>
-        </motion.div>
+        <>
+          <motion.div
+            aria-hidden="true"
+            className="md:hidden fixed inset-0 top-20 bg-black/40 backdrop-blur-xs z-40"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+          <motion.div
+            className="md:hidden absolute top-20 left-0 w-full z-50 bg-surface border-b border-outline-variant/10 shadow-lg py-4 px-margin-mobile flex flex-col gap-4 origin-top"
+            initial={{ opacity: 0, y: -12, scaleY: 0.9 }}
+            animate={{ opacity: 1, y: 0, scaleY: 1 }}
+            exit={{ opacity: 0, y: -12, scaleY: 0.9 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <Link href="/#solutions" onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-primary font-bold">{t('solutions')}</Link>
+            <Link href="/#tarifs" onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-on-surface-variant">{t('tarifs')}</Link>
+            <hr className="border-outline-variant/20 my-2" />
+            <Link href="/connexion" onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-primary font-bold text-center">{t('login')}</Link>
+            <Link href="/inscription" onClick={() => setIsMobileMenuOpen(false)} className="bg-secondary text-on-secondary text-center font-bold py-3 rounded-full mt-2">{t('startFree')}</Link>
+          </motion.div>
+        </>
       )}
       </AnimatePresence>
     </motion.nav>

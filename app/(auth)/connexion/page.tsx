@@ -21,12 +21,14 @@ export default function ConnexionPage() {
       <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         {/* Header */}
         <div className="p-8 pb-4 text-center bg-midnight/5 border-b border-gray-100">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-brand/10 text-brand mb-4">
-            <span className="material-symbols-outlined text-2xl">cut</span>
-          </div>
-          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">
-            AZ-TAILOR
-          </h1>
+          <Link href="/" className="inline-flex flex-col items-center group">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-brand/10 text-brand mb-4 group-hover:scale-105 transition-transform">
+              <span aria-hidden="true" className="material-symbols-outlined text-2xl">cut</span>
+            </div>
+            <h1 className="text-2xl font-semibold text-gray-900 tracking-tight group-hover:text-brand transition-colors">
+              AZ-TAILOR
+            </h1>
+          </Link>
           <p className="text-sm text-gray-500 mt-2">
             Connexion à votre espace
           </p>
@@ -48,6 +50,7 @@ export default function ConnexionPage() {
                   type="tel"
                   required
                   autoComplete="off"
+                  placeholder="Ex: 77 123 45 67"
                   className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-brand focus:border-brand outline-none transition-all"
                 />
               </div>
@@ -83,7 +86,7 @@ export default function ConnexionPage() {
 
             {state?.error && (
               <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg flex items-start gap-2">
-                <span className="material-symbols-outlined text-base shrink-0">
+                <span aria-hidden="true" className="material-symbols-outlined text-base shrink-0">
                   error
                 </span>
                 <span>{state.error}</span>
@@ -102,7 +105,7 @@ export default function ConnexionPage() {
           </div>
         </form>
 
-        <div className="px-8 pb-8">
+        <div className="px-8 pb-8 space-y-3">
           <div className="text-center text-sm text-gray-500 mt-2">
             Pas encore de compte ?{" "}
             <Link
@@ -110,6 +113,11 @@ export default function ConnexionPage() {
               className="text-brand font-medium hover:underline"
             >
               Inscrivez-vous
+            </Link>
+          </div>
+          <div className="text-center text-xs text-gray-400">
+            <Link href="/" className="hover:text-gray-600 transition-colors">
+              ← Retour à l&apos;accueil
             </Link>
           </div>
         </div>
