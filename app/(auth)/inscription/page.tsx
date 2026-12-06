@@ -12,6 +12,9 @@ export default function InscriptionPage() {
 
   useEffect(() => {
     if (state?.success) {
+      if (typeof window !== "undefined" && typeof (window as any).fbq === "function") {
+        (window as any).fbq("track", "CompleteRegistration");
+      }
       router.push('/dashboard');
     }
   }, [state, router]);
