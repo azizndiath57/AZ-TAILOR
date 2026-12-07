@@ -1,20 +1,36 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { getAdminDashboardData } from "@/app/actions/admin";
+import { getAdminDashboardData, activateProMonth } from "@/app/actions/admin";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<{users: any[], totalUsers: number, activeSubscriptions: number} | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [activatingId, setActivatingId] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadData = () => {
     getAdminDashboardData().then((res) => {
       setData(res);
       setIsLoading(false);
     });
+  };
+
+  useEffect(() => {
+    loadData();
   }, []);
+
+  const handleActivatePro = async (userId: string) => {
+    setActivatingId(userId);
+    const res = await activateProMonth(userId);
+    if (res?.error) {
+      alert(res.error);
+    } else {
+      loadData();
+    }
+    setActivatingId(null);
+  };
 
   if (isLoading) {
     return (
@@ -82,6 +98,7 @@ export default function AdminDashboardPage() {
                 <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider border-b border-gray-100">Téléphone</th>
                 <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider border-b border-gray-100">Abonnement</th>
                 <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider border-b border-gray-100">Inscription</th>
+                <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider border-b border-gray-100 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -130,12 +147,24 @@ export default function AdminDashboardPage() {
                   <td className="px-6 py-4 text-sm text-gray-500">
                     {user.created_at ? format(new Date(user.created_at), 'dd MMM yyyy', { locale: fr }) : '-'}
                   </td>
+                  <td className="px-6 py-4 text-right">
+                    {!user.subscription?.isExempt && (
+                      <button
+                        type="button"
+                        disabled={activatingId === user.id}
+                        onClick={() => handleActivatePro(user.id)}
+                        className="px-3 py-1.5 bg-green-600 text-white text-xs font-semibold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                      >
+                        {activatingId === user.id ? "Activation..." : "+1 mois Pro"}
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
               
               {data.users.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-6 py-8 text-center text-gray-500">
+                  <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
                     Aucun utilisateur trouvé.
                   </td>
                 </tr>

@@ -456,15 +456,20 @@ function SettingsContent() {
                         <p className="text-sm text-gray-600 font-medium mb-1">{tSub("choosePayment")}</p>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => setIsPayTechConfirmOpen(true)}
-                        disabled={isMobileMoneyLoading || isStripeLoading}
-                        className="w-full py-2.5 px-4 bg-[#00a650] text-white font-medium rounded-lg hover:bg-[#00a650]/90 transition-colors shadow-sm disabled:opacity-50 flex justify-center items-center gap-2"
+                      <a
+                        href={`https://wa.me/221778685084?text=${encodeURIComponent(
+                          `Bonjour, je souhaite activer/renouveler mon abonnement AZ-TAILOR Pro (4 000 FCFA/mois) par Wave ou Orange Money.\nAtelier : ${settings.workshopName || "Mon Atelier"}\nTéléphone : ${settings.phone || "Non renseigné"}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2.5 px-4 bg-[#00a650] text-white font-medium rounded-lg hover:bg-[#00a650]/90 transition-colors shadow-sm flex justify-center items-center gap-2"
                       >
-                        {isMobileMoneyLoading && <span className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></span>}
-                        {subscription.plan === 'pro' ? tSub("renew") : tSub("payTech")}
-                      </button>
+                        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chat</span>
+                        Payer par Wave / Orange Money (WhatsApp)
+                      </a>
+                      <p className="text-xs text-gray-500 text-center">
+                        PayTech est temporairement suspendu : envoyez votre règlement sur WhatsApp pour une activation immédiate.
+                      </p>
 
                       {subscription.plan !== 'pro' && (
                       <button

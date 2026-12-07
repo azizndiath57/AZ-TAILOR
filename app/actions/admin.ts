@@ -67,3 +67,42 @@ export async function getAdminDashboardData() {
     activeSubscriptions
   };
 }
+
+export async function activateProMonth(targetUserId: string) {
+  await requireAdmin();
+
+  const supabase = createAdminClient();
+  const { data: sub } = await supabase
+    .from("subscriptions")
+    .select("plan_type, current_period_end, stripe_subscription_id")
+    .eq("owner_id", targetUserId)
+    .maybeSingle();
+
+  const nextEnd = new Date();
+  const isManualOrPayTech = !!sub?.stripe_subscription_id?.startsWith("paytech_");
+  const currentEnd =
+    sub?.plan_type === "pro" && isManualOrPayTech && sub.current_period_end
+      ? new Date(sub.current_period_end)
+      : null;
+  if (currentEnd && currentEnd > nextEnd) {
+    nextEnd.setTime(currentEnd.getTime());
+  }
+  nextEnd.setMonth(nextEnd.getMonth() + 1);
+
+  const { error } = await supabase
+    .from("subscriptions")
+    .update({
+      plan_type: "pro",
+      status: "active",
+      current_period_end: nextEnd.toISOString(),
+      stripe_subscription_id: `paytech_manual_${Date.now()}`,
+    })
+    .eq("owner_id", targetUserId);
+
+  if (error) {
+    console.error("Erreur activation manuelle Pro:", error.message);
+    return { error: "Impossible d'activer l'abonnement." };
+  }
+
+  return { success: true, endDate: nextEnd.toISOString() };
+}
